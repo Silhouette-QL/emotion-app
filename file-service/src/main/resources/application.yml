@@ -1,0 +1,17 @@
+server:
+    port: 8082
+spring:
+    application:
+        name: file-service
+    cloud:
+        nacos:
+            discovery:
+                server-addr: 192.168.206.138:8848
+minio:
+    endpoint: http://192.168.206.138:9000
+    access-key: minioadmin
+    secret-key: minioadmin
+    bucket-name: emotion
+logging:
+    level:
+        com.emotion: debug

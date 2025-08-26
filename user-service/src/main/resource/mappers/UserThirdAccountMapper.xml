@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.UserThirdAccountMapper">
+  <resultMap id="BaseResultMap" type="com.emotion.domain.entity.UserThirdAccount">
+    <!--@mbg.generated-->
+    <!--@Table user_third_account-->
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="third_type" jdbcType="VARCHAR" property="thirdType" />
+    <result column="third_uid" jdbcType="VARCHAR" property="thirdUid" />
+    <result column="third_nick" jdbcType="VARCHAR" property="thirdNick" />
+    <result column="third_avatar" jdbcType="VARCHAR" property="thirdAvatar" />
+    <result column="bind_time" jdbcType="TIMESTAMP" property="bindTime" />
+    <result column="is_deleted" jdbcType="TINYINT" property="isDeleted" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    <!--@mbg.generated-->
+    id, user_id, third_type, third_uid, third_nick, third_avatar, bind_time, is_deleted
+  </sql>
+</mapper>

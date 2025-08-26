@@ -1,0 +1,35 @@
+server:
+    port: 8083
+spring:
+    application:
+        name: record-service
+    datasource:
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: jdbc:mysql://192.168.206.138:3306/emotion_records?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai
+        username: root
+        password: root
+        hikari:
+            maximum-pool-size: 10
+            minimum-idle: 5
+    cloud:
+        nacos:
+            discovery:
+                server-addr: 192.168.206.138:8848
+    data:
+        redis:
+            host: 192.168.206.138
+            port: 6379
+mybatis-plus:
+    configuration:
+        default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
+        log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    global-config:
+        db-config:
+            update-strategy: not_null
+            id-type: assign_id
+    mapper-locations: classpath*:/mappers/*.xml
+    type-handlers-package: com.emotion.handler
+rocketmq:
+    name-server: 192.168.206.138:9876
+    producer:
+        group: record-producer-group

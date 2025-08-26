@@ -1,0 +1,45 @@
+server:
+    port: 8081
+spring:
+    application:
+        name: user-service
+    datasource:
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: jdbc:mysql://192.168.206.138:3306/emotion_user?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai
+        username: root
+        password: root
+        hikari:
+            maximum-pool-size: 10
+            minimum-idle: 5
+    cloud:
+        nacos:
+            discovery:
+                server-addr: 192.168.206.138:8848
+            config:
+                import-check:
+                    enabled: false # 禁用 Nacos 配置检查
+    data:
+        redis:
+            host: 192.168.206.138
+            port: 6379
+    jackson:
+        time-zone: Asia/Shanghai
+mybatis-plus:
+    configuration:
+        default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
+    global-config:
+        db-config:
+            update-strategy: not_null
+            id-type: assign_id
+    mapper-locations: classpath*:/mappers/*.xml
+logging:
+    level:
+        com.emotion: debug
+tencent:
+    app-id: wx5c7fb194041b67eb
+    app-secret: 753ad788e015e68149c3ea1145045b2a
+rocketmq:
+    consumer:
+        group: user-follow-group
+    name-server: 192.168.206.138:9876
+

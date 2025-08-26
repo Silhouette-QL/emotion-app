@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.UserMapper">
+    <resultMap id="BaseResultMap" type="com.emotion.domain.entity.User">
+        <!--@mbg.generated-->
+        <!--@Table `user`-->
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="nick_name" jdbcType="VARCHAR" property="nickName"/>
+        <result column="password" jdbcType="VARCHAR" property="password"/>
+        <result column="email" jdbcType="VARCHAR" property="email"/>
+        <result column="phone" jdbcType="VARCHAR" property="phone"/>
+        <result column="status" jdbcType="TINYINT" property="status"/>
+        <result column="avatar_url" jdbcType="VARCHAR" property="avatarUrl"/>
+        <result column="gender" jdbcType="TINYINT" property="gender"/>
+        <result column="birthday" jdbcType="DATE" property="birthday"/>
+        <result column="last_login_time" jdbcType="TIMESTAMP" property="lastLoginTime"/>
+        <result column="is_deleted" jdbcType="TINYINT" property="isDeleted"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+        <result column="remark" jdbcType="VARCHAR" property="remark"/>
+        <result column="follow_count" jdbcType="BIGINT" property="followCount"/>
+        <result column="follower_count" jdbcType="BIGINT" property="followerCount"/>
+        <result column="total_like_count" jdbcType="BIGINT" property="totalLikeCount"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        <!--@mbg.generated-->
+        id,
+        nick_name,
+        `password`,
+        email,
+        phone,
+        `status`,
+        avatar_url,
+        gender,
+        birthday,
+        last_login_time,
+        is_deleted,
+        create_time,
+        update_time,
+        remark,
+        follow_count,
+        follower_count,
+        total_like_count
+    </sql>
+
+    <update id="updateFollowCount">
+        update user
+        set follow_count = follow_count + #{change}
+        where id = #{userId}
+    </update>
+
+    <update id="updateFollowerCount">
+        update user
+        set follower_count = follower_count + #{change}
+        where id = #{targetUserId}
+    </update>
+
+    <update id="updateInfoById">
+        update user set
+        <if test="infoDTO.nickName != null and infoDTO.nickName != ''">
+            nick_name = #{infoDTO.nickName},
+        </if>
+        <if test="infoDTO.avatarUrl != null and infoDTO.avatarUrl != ''">
+            avatar_url = #{infoDTO.avatarUrl},
+        </if>
+        <if test="infoDTO.gender != null and infoDTO.gender != ''">
+            gender = #{infoDTO.gender},
+        </if>
+        <if test="infoDTO.birthday != null">
+            birthday = #{infoDTO.birthday},
+        </if>
+        <if test="infoDTO.email != null and infoDTO.email != ''">
+            email = #{infoDTO.email}
+        </if>
+        where id = #{userId}
+    </update>
+</mapper>

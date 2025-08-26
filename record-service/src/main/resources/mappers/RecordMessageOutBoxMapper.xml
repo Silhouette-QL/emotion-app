@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.RecordMessageOutBoxMapper">
+    <resultMap id="BaseResultMap" type="com.emotion.domain.entity.RecordMessageOutBox">
+        <id property="id" jdbcType="BIGINT" column="id"/>
+        <result property="topic" jdbcType="VARCHAR" column="topic"/>
+        <result property="payload" column="payload" typeHandler="com.emotion.handler.JacksonTypeHandler"/>
+        <result property="status" jdbcType="TINYINT" column="status"/>
+        <result property="tryCount" jdbcType="INTEGER" column="tryCount"/>
+        <result property="createdAt" jdbcType="TIMESTAMP" column="createdAt"/>
+        <result property="updatedAt" jdbcType="TIMESTAMP" column="updatedAt"/>
+        <result property="recordId" jdbcType="BIGINT" column="record_id"/>
+    </resultMap>
+
+    <update id="markSending">
+        update emotion_records.record_message_outbox
+        set status     = #{sending},
+        updated_at = now()
+        where id = #{id}
+        and status = #{expected}
+    </update>
+
+    <update id="markSent">
+        update emotion_records.record_message_outbox
+        set status = 1,
+            updated_at = now()
+        where id = #{id} and status = #{expected}
+    </update>
+
+    <update id="onSendFailed">
+        update emotion_records.record_message_outbox
+        set try_count  = try_count + 1,
+            status     = IF(try_count + 1 &gt;= #{maxRetry}, 2, 0),
+            updated_at = now()
+        where id = #{id}
+          and status = #{expected}
+    </update>
+</mapper>

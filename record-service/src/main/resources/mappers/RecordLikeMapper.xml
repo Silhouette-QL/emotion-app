@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.RecordLikeMapper">
+  <resultMap id="BaseResultMap" type="com.emotion.domain.entity.RecordLike">
+    <!--@mbg.generated-->
+    <!--@Table record_like-->
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="record_id" jdbcType="BIGINT" property="recordId" />
+    <result column="is_cancel" jdbcType="TINYINT" property="isCancel" />
+    <result column="created_at" jdbcType="TIMESTAMP" property="createdAt" />
+    <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    <!--@mbg.generated-->
+    id, user_id, record_id, is_cancel, created_at, updated_at
+  </sql>
+
+  <update id="batchUpdateIsCancel">
+      update record_like
+      set is_cancel  = #{isCancel},
+          updated_at = #{now}
+      where record_id = #{recordId}
+        and user_id in
+      <foreach collection="needRecover" item="userId" separator="," open="(" close=")">
+          #{userId}
+      </foreach>
+  </update>
+
+  <insert id="batchInsert">
+      insert into record_like
+      (<include refid="Base_Column_List"/>)
+  values
+      <foreach collection="list" item="ele" separator=",">
+          (#{ele.id}, #{ele.userId}, #{ele.recordId}, #{ele.isCancel}, #{ele.createdAt}, #{ele.updatedAt})
+      </foreach>
+  </insert>
+</mapper>

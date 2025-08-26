@@ -1,0 +1,8 @@
+tencent:
+  sms:
+      secretId: AKIDNdgVAf0980jGaisAVjT5a6Wo042oNvOj
+      secretKey: CByc3GG3f6KcmlX6SbYJ5mIfptnZIyWx
+      region: ap-guangzhou
+      sign-name: 腾讯科技
+      template-id: 123456
+      sms-sdk-app-id: wx5c7fb194041b67eb

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.FollowMapper">
+    <resultMap id="BaseResultMap" type="com.emotion.domain.entity.Follow">
+        <!--@mbg.generated-->
+        <!--@Table follow-->
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="user_id" jdbcType="BIGINT" property="userId"/>
+        <result column="follow_user_id" jdbcType="BIGINT" property="followUserId"/>
+        <result column="is_cancel" jdbcType="TINYINT" property="isCancel"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        <!--@mbg.generated-->
+        id,
+        user_id,
+        follow_user_id,
+        is_cancel,
+        created_at,
+        updated_at
+    </sql>
+
+    <select id="selectByFollows" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from follow
+        where user_id = #{currentUserId}
+          and follow_user_id = #{targetUserId}
+    </select>
+
+    <select id="findFollowingCount" resultType="long">
+        select count(*)
+        from follow
+        where user_id = #{targetUserId}
+          and is_cancel = 0
+    </select>
+
+    <select id="findFollowerCount" resultType="long">
+        select count(*)
+        from follow
+        where follow_user_id = #{targetUserId}
+          and is_cancel = 0
+    </select>
+
+    <select id="getFollowRelationship" resultType="long">
+        select count(*)
+        from follow
+        where user_id = #{currentUserId}
+          and follow_user_id = #{targetUserId}
+          and is_cancel = 0
+    </select>
+
+    <select id="findMutual" resultMap="BaseResultMap">
+        select f1.id,
+               f1.user_id,
+               f1.follow_user_id,
+               f1.is_cancel,
+               f1.created_at,
+               f1.updated_at
+        from follow f1
+                 inner join follow f2
+                            on f1.follow_user_id = f2.user_id
+        where f1.user_id = #{userId}
+          and f2.follow_user_id = #{userId}
+        order by f1.created_at desc
+    </select>
+
+    <select id="findFollow" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+         from follow where user_id = #{currentUserId} and follow_user_id = #{targetUserId}
+    </select>
+
+    <update id="updateFollow">
+        update follow
+        set is_cancel  = #{isCancel},
+            updated_at = #{updatedAt}
+        where user_id = #{currentUserId}
+          and follow_user_id = #{targetUserId}
+    </update>
+
+    <select id="batchFind" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from follow
+        where (user_id, follow_user_id) in
+        <foreach collection="queries" item="item" separator="," open="(" close=")">
+            (#{item.currentUserId}, #{item.followUserId})
+        </foreach>
+    </select>
+
+    <insert id="batchInsert">
+        insert into follow (<include refid="Base_Column_List"/>)
+    values
+        <foreach collection="toInsert" item="item" separator=",">
+            (#{item.id}, #{item.userId}, #{item.followUserId}, #{item.isCancel}, #{item.createdAt}, #{item.updatedAt})
+        </foreach>
+    </insert>
+
+    <update id="batchUpdate">
+        update follow set is_cancel = CASE
+        <foreach collection="toUpdate" item="item" separator="">
+            when user_id = #{item.userId} and follow_user_id = #{item.followUserId} then #{item.isCancel}
+        </foreach>
+        end, updated_at = case
+        <foreach collection="toUpdate" item="item" separator="">
+            when user_id = #{item.userId} and follow_user_id = #{item.followUserId} then #{item.updatedAt}
+        </foreach>
+        end
+        where (user_id, follow_user_id) in
+        <foreach collection="toUpdate" item="item" separator="," open="(" close=")">
+            (#{item.userId}, #{item.followUserId})
+        </foreach>
+    </update>
+
+</mapper>

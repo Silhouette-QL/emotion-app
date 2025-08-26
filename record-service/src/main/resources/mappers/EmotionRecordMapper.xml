@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.EmotionRecordMapper">
+    <resultMap id="BaseResultMap" type="com.emotion.domain.entity.EmotionRecord">
+        <!--@mbg.generated-->
+        <!--@Table emotion_record-->
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="user_id" jdbcType="BIGINT" property="userId"/>
+        <result column="emotion_type" jdbcType="INTEGER" property="emotionType"/>
+        <result column="content" jdbcType="LONGVARCHAR" property="content"/>
+        <result column="record_date" jdbcType="DATE" property="recordDate"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+        <result column="comment_count" jdbcType="BIGINT" property="commentCount"/>
+        <result column="like_count" jdbcType="BIGINT" property="likeCount"/>
+        <result column="is_visible" jdbcType="TINYINT" property="isVisible"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        <!--@mbg.generated-->
+        id,
+        user_id,
+        emotion_type,
+        content,
+        record_date,
+        created_at,
+        updated_at,
+        comment_count,
+        like_count,
+        is_visible
+    </sql>
+
+    <select id="findList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from emotion_record er
+        where er.user_id = #{userId,jdbcType=BIGINT}
+        <if test="qc.emotionType != null">
+            and er.emotion_type = #{qc.emotionType,jdbcType=INTEGER}
+        </if>
+        <if test="qc.startDate != null">
+            and er.record_date &gt;= str_to_date(#{qc.startDate}, '%Y-%m-%d')
+        </if>
+        <if test="qc.endDate != null">
+            and er.record_date &lt;= str_to_date(#{qc.endDate}, '%Y-%m-%d')
+        </if>
+        order by er.record_date desc
+    </select>
+
+    <select id="findByDate" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from emotion_record er
+        where er.user_id = #{userId}
+          and er.record_date = str_to_date(#{date}, '%Y-%m-%d')
+    </select>
+
+    <select id="getDailyStat" resultType="com.emotion.domain.vo.EmotionDailyStatVO">
+        SELECT count(er.emotion_type) as count,
+               er.emotion_type        AS emotionType
+        FROM emotion_record er
+        WHERE er.user_id = #{userId}
+          AND er.record_date &gt;= STR_TO_DATE(CONCAT(#{yearMonth}, '-01'), '%Y-%m-%d')
+          AND er.record_date &lt; STR_TO_DATE(CONCAT(#{yearMonth}, '-01'), '%Y-%m-%d') + INTERVAL 1 MONTH
+        group by er.emotion_type
+        order by count
+    </select>
+
+    <select id="getTrendMonth" resultType="com.emotion.domain.vo.EmotionTrendVO">
+        SELECT DATE_FORMAT(record_date, '%Y-%m-%d') AS date,
+               emotion_type,
+               COUNT(*)                             AS count
+        FROM emotion_record
+        WHERE user_id = #{userId}
+          AND record_date &gt;= CURDATE() - INTERVAL 30 DAY
+          AND record_date &lt;= curdate()
+        GROUP BY DATE_FORMAT(record_date, '%Y-%m-%d'),
+                 emotion_type
+        ORDER BY date, emotion_type;
+    </select>
+
+    <update id="updateLikeCount">
+        update emotion_record
+        set like_count = like_count + #{change}
+        where id = #{recordId}
+    </update>
+
+    <update id="incrLikeCount">
+        update emotion_record
+        set like_count = like_count + #{likeCount}
+        where id = #{recordId}
+    </update>
+
+    <select id="selectTotalLikeCountByIds" resultType="java.lang.Long">
+        select sum(like_count)
+        from emotion_record where id in
+        <foreach collection="ids" separator="," item="id" open="(" close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <update id="updateLikeCountById">
+        update emotion_record
+        set like_count = #{likeCount},
+            updated_at = current_timestamp
+        where id = #{recordId}
+    </update>
+
+    <update id="updateCommentCount">
+        update emotion_record
+        set comment_count = comment_count + 1
+        where id = #{recordId}
+    </update>
+
+    <!-- Feed流相关查询 -->
+    <select id="getFollowUserRecordIds" resultType="long">
+        SELECT er.id
+        FROM emotion_record er
+                 INNER JOIN emotion_social.follow f ON er.user_id = f.follow_user_id
+        WHERE f.user_id = #{userId}
+          AND f.is_cancel = 0
+          AND er.is_visible = 1
+        <if test="lastRecordId != null">
+            AND er.id &lt; #{lastRecordId}
+        </if>
+        ORDER BY er.created_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="getRecommendRecordIds" resultType="long">
+        SELECT er.id
+        FROM emotion_record er
+        WHERE er.is_visible = 1
+        <if test="lastRecordId != null">
+            AND er.id &lt; #{lastRecordId}
+        </if>
+        ORDER BY (er.like_count * 0.4 + er.comment_count * 0.3 +
+                  TIMESTAMPDIFF(HOUR, er.created_at, NOW()) * 0.3) DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="batchSelectByIds" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM emotion_record
+        WHERE id IN
+        <foreach collection="recordIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY FIELD(id,
+        <foreach collection="recordIds" item="id" separator=",">
+            #{id}
+        </foreach>
+        )
+    </select>
+
+    <select id="getRecentRecordsForHotRank" resultMap="BaseResultMap">
+        SELECT id, user_id, emotion_type, content, like_count, comment_count, created_at
+        FROM emotion_record
+        WHERE is_visible = 1
+          AND created_at &gt;= DATE_SUB(NOW(), INTERVAL #{hours} HOUR)
+        ORDER BY like_count DESC, comment_count DESC, created_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="getRecordsByHotScore" resultMap="BaseResultMap">
+        SELECT id, user_id, emotion_type, content, like_count, comment_count, created_at
+        FROM emotion_record
+        WHERE is_visible = 1
+        ORDER BY like_count DESC, comment_count DESC, created_at DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

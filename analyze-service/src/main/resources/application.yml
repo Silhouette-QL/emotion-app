@@ -1,0 +1,40 @@
+server:
+    port: 8085
+spring:
+    application:
+        name: analyze-service
+    cloud:
+        nacos:
+            discovery:
+                server-addr: 192.168.206.138:8848
+            config:
+                import-check:
+                    enabled: false # 禁用 Nacos 配置检查
+    datasource:
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        username: root
+        password: a123456
+        url: jdbc:mysql://localhost:3306/es-test?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai
+    elasticsearch:
+        uris: http://192.168.206.138:9200
+    data:
+        redis:
+            host: 192.168.206.138
+            port: 6379
+rocketmq:
+    name-server: 192.168.206.138:9876
+    consumer:
+        group: analyze-service-consumer-group
+        pull-batch-size: 16
+logging:
+    level:
+        org.springframework.data.elasticsearch.client: DEBUG  # Spring Data ES客户端日志
+        com.fasterxml.jackson: DEBUG  # Jackson反序列化日志（关键）
+mybatis-plus:
+    configuration:
+        log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    global-config:
+        db-config:
+            update-strategy: not_null
+            id-type: assign_id
+    mapper-locations: classpath*:/mappers/*.xml

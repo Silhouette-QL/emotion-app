@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.emotion.mapper.CommentMapper">
+    <resultMap id="BaseResultMap" type="com.emotion.domain.entity.Comment">
+        <!--@mbg.generated-->
+        <!--@Table `comment`-->
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="record_id" jdbcType="BIGINT" property="recordId"/>
+        <result column="user_id" jdbcType="BIGINT" property="userId"/>
+        <result column="parent_id" jdbcType="BIGINT" property="parentId"/>
+        <result column="root_id" jdbcType="BIGINT" property="rootId"/>
+        <result column="content" jdbcType="VARCHAR" property="content"/>
+        <result column="like_count" jdbcType="INTEGER" property="likeCount"/>
+        <result column="reply_count" jdbcType="INTEGER" property="replyCount"/>
+        <result column="is_top" jdbcType="TINYINT" property="isTop"/>
+        <result column="is_visible" jdbcType="TINYINT" property="isVisible"/>
+        <result column="review_status" jdbcType="TINYINT" property="reviewStatus"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+        <result column="level" jdbcType="INTEGER" property="level"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        <!--@mbg.generated-->
+        id,
+        record_id,
+        user_id,
+        parent_id,
+        root_id,
+        content,
+        like_count,
+        reply_count,
+        is_top,
+        is_visible,
+        review_status,
+        created_at,
+        updated_at,
+        level
+    </sql>
+
+    <select id="findFirstLevelComment" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from comment
+        where record_id = #{recordId}
+          and parent_id = 0
+          and is_visible = 1
+    </select>
+
+    <select id="findFirstLevelCount" resultType="java.lang.Integer">
+        select count(*)
+        from comment
+        where root_id = #{id}
+          and is_visible = 1
+          and parent_id != 0
+    </select>
+
+    <update id="incrementReplyCount">
+        update
+            comment
+        set reply_count = reply_count + 1,
+            updated_at  = CURRENT_TIMESTAMP
+        where id = #{finalParentId}
+    </update>
+
+    <select id="countRootComments" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM comment
+        WHERE record_id = #{recordId}
+        AND parent_id = 0  -- 一级评论的父ID为0
+        AND level = 1      -- 层级为1（一级评论）
+        AND is_visible = 1 -- 可见状态
+        AND review_status = 1 -- 已审核
+    </select>
+
+    <select id="selectRootCommentsByPage" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from comment
+        where record_id = #{recordId}
+          and is_visible = 1
+          and review_status = 1
+          and parent_id = 0
+        order by is_top desc, like_count desc, created_at desc
+    </select>
+
+    <select id="selectReplyPreviewsByRootIds" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from comment where root_id in
+        <foreach collection="rootIds" separator="," open="(" item="id" close=")">
+            #{id}
+        </foreach>
+        and is_visible = 1
+        and review_status = 1
+        and level = 2
+        ORDER BY root_id, created_at DESC
+        LIMIT #{previewSize}
+    </select>
+
+    <select id="countRepliesByRootId" resultType="long">
+        select count(*)
+        from comment
+        where root_id = #{rootId}
+          and parent_id != 0
+          and level = 2
+          and is_visible = 1
+          and review_status = 1
+    </select>
+
+    <update id="updateCommentById">
+        update comment
+        set like_count = #{countLike},
+            updated_at = current_timestamp
+        where id = #{commentId}
+    </update>
+</mapper>

@@ -1,0 +1,45 @@
+server:
+    port: 8080
+spring:
+    application:
+        name: gateway-service
+    cloud:
+        nacos:
+            discovery:
+                server-addr: 192.168.206.138:8848
+        gateway:
+            forwarded:
+                enabled: true
+            discovery:
+                locator:
+                    enabled: false
+            routes:
+                - id: user-service
+                  uri:
+                    lb://user-service
+                  predicates:
+                    - Path=/user/**
+                - id: file-service
+                  uri:
+                    lb://file-service
+                  predicates:
+                    - Path=/file/**
+                - id: record-service
+                  uri:
+                    lb://record-service
+                  predicates:
+                    - Path=/api/records/**
+                  filters:
+                    - name: RequestRateLimiter
+                      args:
+                        redis-rate-limiter.replenishRate: 5
+                        redis-rate-limiter.burstCapacity: 10
+                        key-resolver: '#{@userIdKeyResolver}'
+    data:
+        redis:
+            host: 192.168.206.138
+            port: 6379
+logging:
+    level:
+      org.springframework.cloud.gateway: DEBUG
+      reactor.netty.http.client: DEBUG
